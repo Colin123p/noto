@@ -1,0 +1,1 @@
+try { var l = JSON.parse(localStorage.getItem('noto.look') || '"auto"'); if (l === 'dark' || l === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches) document.documentElement.classList.add('dark') } catch (e) {}
