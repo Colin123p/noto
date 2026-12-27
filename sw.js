@@ -1,5 +1,5 @@
 // Macht die App offline startbar. Notizen selbst liegen in der IndexedDB, nie hier.
-const VERSION = 'noto-d9392266fb'
+const VERSION = 'noto-9ff50b5f4b'
 const FILES = ['./', 'app.js', 'style.css', 'start.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png']
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('noto-') && x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())))
