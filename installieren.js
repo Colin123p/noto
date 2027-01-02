@@ -19,8 +19,9 @@
   const OK = svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>')
   const ZU = svg('<path d="m6.5 6.5 11 11m0-11-11 11"/>')
 
-  let angebot = null, fertig = false
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); angebot = e })
+  let angebot = null, fertig = false, wartet = false
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); angebot = e
+    if (document.querySelector('dialog.anleitung')) anleitung(); else if (wartet) begruessen() })
   addEventListener('appinstalled', () => { fertig = true; document.querySelectorAll('.holen').forEach(x => x.remove()); document.querySelector('dialog.anleitung')?.close() })
 
   function schritte() {
@@ -43,23 +44,24 @@
 
   function anleitung() {
     document.querySelector('dialog.anleitung')?.remove()
-    const d = document.createElement('dialog'), link = inApp || /Firefox/.test(ua)
-    d.className = 'anleitung'; d.setAttribute('aria-labelledby', 'anltitel')
+    const d = document.createElement('dialog'), direkt = !!angebot, link = !direkt && (inApp || (/Firefox/.test(ua) && !android))
+    d.className = 'anleitung'; d.tabIndex = -1; d.autofocus = true; d.setAttribute('aria-labelledby', 'anltitel')
     const info = !ios || inApp ? '' : gast()
       ? t('Du bist als Gast hier. Sichere zuerst dein Konto in den Einstellungen, sonst fehlen deine Notizen in der App.', 'You’re here as a guest. Secure your account in settings first, or your notes will be missing in the app.')
       : t('Beim ersten Öffnen meldest du dich einmal neu an.', 'You’ll sign in once more when you first open the app.')
-    d.innerHTML = `<header><h2 id="anltitel">${t('So holst du dir Noto', 'How to get Noto')}</h2><button class="ib" data-zu aria-label="${t('Schließen', 'Close')}">${ZU}</button></header>
-      <ol>${schritte().map(([i, a, b]) => `<li><span>${i}</span><div><b>${a}</b>${b ? `<small>${b}</small>` : ''}</div></li>`).join('')}</ol>
+    d.innerHTML = `<header><h2 id="anltitel">${ios || android ? t('Noto auf den Startbildschirm', 'Noto on your home screen') : t('Noto installieren', 'Install Noto')}</h2><button class="ib" data-zu aria-label="${t('Schließen', 'Close')}">${ZU}</button></header>
+      ${direkt ? `<p class="kurz"><img src="icon-192.png" alt="" width="64" height="64">${t('Öffne Noto mit einem Tipp, auch ohne Internet.', 'Open Noto with one tap, even offline.')}</p>` : `<ol>${schritte().map(([i, a, b]) => `<li><span>${i}</span><div><b>${a}</b>${b ? `<small>${b}</small>` : ''}</div></li>`).join('')}</ol>`}
       ${info ? `<p class="hinweis">${info}</p>` : ''}
-      ${link ? `<button class="btn voll gross" data-link>${t('Link kopieren', 'Copy link')}</button>` : `<button class="btn voll gross" data-zu>${t('Alles klar', 'Got it')}</button>`}`
+      ${direkt ? `<button class="btn voll gross" data-los>${t('Jetzt installieren', 'Install now')}</button>` : link ? `<button class="btn voll gross" data-link>${t('Link kopieren', 'Copy link')}</button>` : `<button class="btn voll gross" data-zu>${t('Alles klar', 'Got it')}</button>`}`
     d.onclick = async e => {
       if (e.target === d || e.target.closest('[data-zu]')) return d.close()
+      if (e.target.closest('[data-los]')) { d.close(); return holen() }
       const k = e.target.closest('[data-link]'); if (!k) return
       const url = new URL('./', location.href).href
       try { await navigator.clipboard.writeText(url); k.textContent = t('Link kopiert', 'Link copied') } catch { k.textContent = url.replace('https://', '') }
     }
     d.onclose = () => d.remove()
-    document.body.append(d); d.showModal()
+    document.body.append(d); d.showModal(); d.focus()
   }
 
   async function holen() {
@@ -77,12 +79,27 @@
     return k
   }
 
+  // Beim ersten Besuch am Handy geht das Fenster einmal von selbst auf. Nicht bei Einladungslinks und nicht, während jemand tippt.
+  function begruessen() {
+    wartet = false
+    if (fertig || angefangen || !/^(#\/?)?$/.test(location.hash) || !document.querySelector('.holen') || document.querySelector('dialog[open]')) return
+    try { localStorage.setItem('noto.fenster', '1') } catch { return }
+    anleitung()
+  }
+  let angefangen = false, geplant = !(ios || android) || lies('noto.fenster') || lies('noto.holen') === 'weg'
+  for (const x of ['input', 'pointerdown']) addEventListener(x, () => { angefangen = true }, { once: true, capture: true })
+
   function zeigen() {
     if (fertig || offen()) return
     const tor = document.querySelector('.tor'), form = tor?.querySelector('input[name=email]')?.form
     if (form && !tor.querySelector('.holen')) form.before(karte(false))
     const liste = document.querySelector('#home > #list')
     if (liste && lies('noto.holen') !== 'weg' && !document.querySelector('#home > .holen')) liste.before(karte(true))
+    if (!geplant && document.querySelector('.holen')) {
+      geplant = true
+      // Android meldet das Installationsangebot etwas später. Kurz darauf warten, sonst kommt die Anleitung.
+      if (ios || angebot) setTimeout(begruessen, 600); else { wartet = true; setTimeout(() => wartet && begruessen(), 3000) }
+    }
   }
   // Der Knopf in den Einstellungen nutzt dieselbe Anleitung.
   document.addEventListener('click', e => { if (e.target.closest?.('[data-a=inst]')) { e.preventDefault(); e.stopImmediatePropagation(); holen() } }, true)

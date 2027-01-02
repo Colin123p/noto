@@ -11,3 +11,5 @@
 .anleitung li>span{width:44px;height:44px;border-radius:12px;background:var(--feld);display:grid;place-items:center;flex:none}
 .anleitung b,.anleitung small{display:block}.anleitung b{font-weight:600}.anleitung small{font-size:14px;color:var(--matt)}
 @media(min-width:900px){.anleitung{margin:auto;border-radius:22px;padding-bottom:20px}#home>.holen{margin:6px 28px 8px}.offen #home>.holen{margin:6px 16px 8px}}
+.kurz{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.kurz img{border-radius:15px;flex:none}
+.anleitung:focus-visible{outline:0}
