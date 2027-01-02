@@ -4,9 +4,9 @@ Notizen-App zum gemeinsamen Schreiben, live auf iPhone, Android und PC: Checklis
 
 **Öffnen:** https://colin123p.github.io/noto/
 
-**Aufs Handy holen**
-- iPhone: in Safari öffnen, „Teilen“, „Zum Home-Bildschirm“
-- Android: in Chrome öffnen, Menü, „App installieren“
+**Herunterladen:** Seite öffnen und auf „Noto herunterladen“ tippen.
+- Android und PC (Chrome, Edge): wird direkt installiert
+- iPhone: eine kurze Anleitung zeigt die drei Schritte („Teilen“, „Zum Home-Bildschirm“, „Hinzufügen“)
 
 **Gemeinsam schreiben:** Notiz öffnen, „Teilen“, Link verschicken. Freunde kommen mit Konto oder als Gast dazu.
 
